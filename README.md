@@ -1,0 +1,71 @@
+# graphrag-service
+
+Production-grade GraphRAG service built on **LangChain**, **Neo4j** and **Langfuse**.
+
+- **LangChain** fronts every model call (one instrumentation surface for Langfuse).
+- **Neo4j** (with the Graph Data Science plugin) stores the knowledge graph; the
+  `neo4j` driver is confined to the `graph/` layer.
+- **Langfuse** traces every chain, scores feedback, and runs eval experiments.
+- **Gradio** provides a demo/inspection UI mounted at `/ui`.
+
+## Setup
+
+```bash
+# uv installs Python 3.12 itself (see .python-version) — no system Python needed
+uv sync --all-extras --group dev          # or: make setup
+cp .env.example .env                      # then fill in keys
+docker compose -f docker/docker-compose.yml up -d   # local Neo4j + GDS
+```
+
+## Run
+
+```bash
+make migrate      # apply graph schema migrations
+make dev          # API on :8000 (UI at /ui, docs at /docs)
+make ui           # standalone Gradio UI on :7860 (dev)
+uv run graphrag hello   # smoke test: traced LLM round-trip
+```
+
+Smoke test order: `compose-up` → wait for Neo4j → `migrate` → set `OPENAI_API_KEY`
+(+ Langfuse keys) in `.env` → `graphrag hello` → see the trace in Langfuse.
+
+## Layout
+
+| Path | Role |
+|---|---|
+| `src/graphrag_service/graph/` | Neo4j driver, schema migrations, repositories (only layer touching Neo4j) |
+| `src/graphrag_service/ingestion/` | documents → knowledge graph pipeline (phase 2) |
+| `src/graphrag_service/retrieval/` | vector / local / global / Cypher retrievers (phase 3) |
+| `src/graphrag_service/rag/` | LangChain answer chain, agent, schemas |
+| `src/graphrag_service/llm/` | model factories per role, rate/cost gating |
+| `src/graphrag_service/prompts/` | YAML prompts shared with Langfuse prompt management |
+| `src/graphrag_service/observability/` | structlog logging, Langfuse tracing, redaction |
+| `src/graphrag_service/api/` | FastAPI app: `/healthz`, `/readyz`, `/v1/query` |
+| `src/graphrag_service/ui/` | Gradio frontend (chat, inspector, ingest, feedback) |
+| `src/graphrag_service/worker/` | ARQ worker for async ingestion (phase 4) |
+| `src/graphrag_service/cli/` | `graphrag` operator CLI |
+| `src/graphrag_service/evals/` | golden datasets + Langfuse experiments (phase 3) |
+
+Architecture contracts are enforced by import-linter (see `pyproject.toml`):
+only `graph/` imports the Neo4j driver; `langfuse` is confined to
+`observability/` and `evals/`.
+
+## Tests
+
+```bash
+make test          # unit tests (integration/e2e deselected by default)
+uv run pytest -m integration   # spins up Neo4j in Docker via testcontainers
+```
+
+## Roadmap
+
+1. ✅ Skeleton: settings, logging, tracing, driver, migrations, health, phase-1 chain
+2. Ingestion pipeline + `graphrag ingest`
+3. Retrievers, `/v1/query` with citations, golden set + eval runner, inspector tab
+4. Redis worker, async ingest, entity resolution, communities, global search
+5. Hardening: redaction, rate limits, k8s overlays, release pipeline
+
+## Security
+
+Never commit `.env`, corpora (`data/`), or keys. The repo is public — assume
+anything pushed is readable by everyone.

@@ -1,0 +1,114 @@
+[project]
+name = "graphrag-service"
+version = "0.1.0"
+description = "Production-grade GraphRAG service built on LangChain, Neo4j and Langfuse"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "langchain>=1.5",
+    "langchain-openai>=1.8",
+    "langchain-neo4j>=0.11",
+    "neo4j>=6.4",
+    "langfuse>=5.2",
+    "pydantic-settings>=2.16",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "structlog>=24.1",
+    "typer>=0.12",
+    "arq>=0.26",
+]
+
+[project.optional-dependencies]
+ui = ["gradio>=6.32"]
+anthropic = ["langchain-anthropic"]
+bedrock = ["langchain-aws"]
+
+[project.scripts]
+graphrag = "graphrag_service.cli.main:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "ruff>=0.8",
+    "mypy>=1.14",
+    "httpx>=0.28",
+    "testcontainers>=4.9",
+    "import-linter>=2.3",
+    "pre-commit>=4.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["graphrag_service"]
+
+[tool.mypy]
+python_version = "3.12"
+disallow_untyped_defs = true
+warn_unused_ignores = true
+no_implicit_optional = true
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["gradio.*", "testcontainers.*", "arq.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-m 'not integration and not e2e'"
+markers = [
+    "integration: requires Docker (Neo4j testcontainer)",
+    "e2e: end-to-end tests against a running stack",
+]
+
+[tool.importlinter]
+root_packages = ["graphrag_service"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Only the graph layer talks to Neo4j drivers directly"
+type = "forbidden"
+# Going through graph/ is fine; bypassing it to import neo4j/langchain_neo4j directly is not.
+allow_indirect_imports = true
+source_modules = [
+    "graphrag_service.api",
+    "graphrag_service.rag",
+    "graphrag_service.ui",
+    "graphrag_service.cli",
+    "graphrag_service.config",
+    "graphrag_service.observability",
+    "graphrag_service.llm",
+    "graphrag_service.worker",
+    "graphrag_service.evals",
+]
+forbidden_modules = ["neo4j", "langchain_neo4j"]
+
+[[tool.importlinter.contracts]]
+name = "Langfuse is confined to observability and evals"
+type = "forbidden"
+# Going through observability/ is fine; importing langfuse directly is not.
+allow_indirect_imports = true
+source_modules = [
+    "graphrag_service.api",
+    "graphrag_service.rag",
+    "graphrag_service.ui",
+    "graphrag_service.cli",
+    "graphrag_service.config",
+    "graphrag_service.graph",
+    "graphrag_service.llm",
+    "graphrag_service.ingestion",
+    "graphrag_service.retrieval",
+    "graphrag_service.worker",
+]
+forbidden_modules = ["langfuse"]

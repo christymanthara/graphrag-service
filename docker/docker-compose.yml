@@ -1,0 +1,44 @@
+# Local development stack. Usage: docker compose -f docker/docker-compose.yml up -d
+services:
+  neo4j:
+    # 2026.10.x pairs with the GDS 2026.10 plugin (auto-fetched via NEO4J_PLUGINS).
+    image: neo4j:2026.10.2
+    container_name: graphrag-neo4j
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-graphrag-dev}
+      NEO4J_PLUGINS: '["graph-data-science"]'
+      NEO4J_dbms_security_procedures_unrestricted: gds.*
+      NEO4J_dbms_memory_pagecache_size: 512m
+    ports:
+      - "7474:7474" # HTTP / Browser
+      - "7687:7687" # Bolt
+    volumes:
+      - neo4j_data:/data
+    healthcheck:
+      test: ["CMD", "cypher-shell", "-u", "neo4j", "-p", "${NEO4J_PASSWORD:-graphrag-dev}", "RETURN 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  # Phase 4 enables the async ingestion worker; Redis is provisioned then.
+  # redis:
+  #   image: redis:8-alpine
+  #   ports: ["6379:6379"]
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: graphrag-api
+    env_file: ../.env
+    environment:
+      GRAPHRAG_ENV: local
+      NEO4J_URI: bolt://neo4j:7687
+    ports:
+      - "8000:8000"
+    depends_on:
+      neo4j:
+        condition: service_healthy
+
+volumes:
+  neo4j_data:

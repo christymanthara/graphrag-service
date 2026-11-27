@@ -1,0 +1,72 @@
+"""Central, env-driven settings.
+
+Each concern has its own ``BaseSettings`` block with its own env prefix, so
+environment variables match what the underlying SDKs already expect
+(``LANGFUSE_*``, ``OPENAI_*``) or follow the service convention (``GRAPHRAG_*``,
+``NEO4J_*``).
+"""
+
+from functools import lru_cache
+
+from pydantic import BaseModel, Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_ENV_FILE = ".env"
+
+
+class AppSettings(BaseSettings):
+    """Service-level settings."""
+
+    model_config = SettingsConfigDict(env_prefix="GRAPHRAG_", env_file=_ENV_FILE, extra="ignore")
+
+    env: str = "local"
+    log_level: str = "INFO"
+    host: str = "0.0.0.0"
+    port: int = 8000
+
+
+class Neo4jSettings(BaseSettings):
+    """Connection to the graph store."""
+
+    model_config = SettingsConfigDict(env_prefix="NEO4J_", env_file=_ENV_FILE, extra="ignore")
+
+    uri: str = "bolt://localhost:7687"
+    username: str = "neo4j"
+    password: str = "graphrag-dev"
+    database: str = "neo4j"
+
+
+class LangfuseSettings(BaseSettings):
+    """Tracing backend. Keys are required only when tracing is enabled."""
+
+    model_config = SettingsConfigDict(env_prefix="LANGFUSE_", env_file=_ENV_FILE, extra="ignore")
+
+    enabled: bool = True
+    public_key: str = ""
+    secret_key: str = ""
+    base_url: str = "https://cloud.langfuse.com"
+
+
+class OpenAISettings(BaseSettings):
+    """Default model provider (config-driven; other providers are extras)."""
+
+    model_config = SettingsConfigDict(env_prefix="OPENAI_", env_file=_ENV_FILE, extra="ignore")
+
+    api_key: str = ""
+    model: str = "gpt-4o-mini"
+    embedding_model: str = "text-embedding-3-small"
+
+
+class Settings(BaseModel):
+    """Aggregate settings object handed around the app."""
+
+    app: AppSettings = Field(default_factory=AppSettings)
+    neo4j: Neo4jSettings = Field(default_factory=Neo4jSettings)
+    langfuse: LangfuseSettings = Field(default_factory=LangfuseSettings)
+    openai: OpenAISettings = Field(default_factory=OpenAISettings)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return the process-wide settings (cached)."""
+    return Settings()
