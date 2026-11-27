@@ -37,6 +37,14 @@ flowchart LR
 Phase 3 inserts retrieval between `API` and `RAG`; phase 4 adds the worker between
 the ingest endpoint and `ingestion/`.
 
+## Conversation memory (ADR-0007)
+
+Threads are stored in Neo4j: `(:ChatSession {id})-[:HAS_MESSAGE]->(:ChatMessage)`.
+`rag.answer` loads the last `GRAPHRAG_CHAT_HISTORY_WINDOW` messages into the prompt
+and appends each turn afterwards. The session id is shared with Langfuse, so traces
+group by conversation. The API generates/echoes thread ids on `/v1/query`; the
+Gradio chat keys threads by page-load session hash.
+
 ## Single-path principle
 
 Every caller — API route, CLI command, Gradio callback, worker task — goes through
@@ -47,5 +55,6 @@ one path into the graph; retries, re-ingestion and evals reuse it.
 
 `0001_init.cypher` defines uniqueness constraints on `(:Document)`, `(:Chunk)`,
 `(:Entity)`, `(:Community)` plus a full-text index on entity names. Vector indexes
-arrive in a later migration once the embedding dimension is final. Applied migrations
+arrive in a later migration once the embedding dimension is final. `0002_chat_memory.cypher`
+adds the `(:ChatSession)` constraint for conversation memory. Applied migrations
 are tracked as `(: _Migration {id})` nodes; re-running is a no-op.

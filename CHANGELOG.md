@@ -6,7 +6,14 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
-_(nothing yet — add entries here as you work)_
+### Added
+- Conversation memory, tier 1 (ADR-0007): Neo4j-backed chat threads
+  (`(:ChatSession)-[:HAS_MESSAGE]->(:ChatMessage)`), history-aware prompts in
+  `rag.answer`, thread ids on `POST /v1/query` (server-generated, echoed back),
+  Gradio chat keyed by page-load session hash. Session id doubles as the Langfuse
+  session id; window configurable via `GRAPHRAG_CHAT_HISTORY_WINDOW` (default 10).
+- Graph migration `0002_chat_memory.cypher`; integration test for the store
+  round-trip against a Neo4j testcontainer.
 
 ## [0.1.0] — 2026-11-27
 

@@ -19,3 +19,4 @@ Rules of thumb:
 | [0004](adr-0004-gradio-mounted-in-fastapi.md) | Gradio UI mounted into the FastAPI app | Accepted |
 | [0005](adr-0005-import-contracts.md) | Architecture boundaries enforced by import-linter | Accepted |
 | [0006](adr-0006-mkdocs-over-docusaurus.md) | MkDocs Material over Docusaurus for the docs site | Accepted |
+| [0007](adr-0007-tiered-conversation-memory.md) | Tiered conversation memory (tier 1: Neo4j-backed threads) | Accepted |

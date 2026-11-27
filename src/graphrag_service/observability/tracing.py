@@ -5,6 +5,8 @@ jobs can be linked to the API trace that enqueued them via ``trace_context``.
 All Langfuse imports are confined to this module (and ``evals/``).
 """
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Any
 
 from graphrag_service.config import get_settings
@@ -30,6 +32,22 @@ def get_langfuse_handler() -> Any | None:
     from langfuse.langchain import CallbackHandler  # noqa: PLC0415
 
     return CallbackHandler()
+
+
+@contextmanager
+def langfuse_session(session_id: str | None) -> Iterator[None]:
+    """Propagate a session id onto the trace inside this context (no-op when off).
+
+    The session id groups all spans of one conversation into a single Langfuse
+    session — thread memory (ADR-0007) and traces then share one key.
+    """
+    if not session_id or not tracing_active():
+        yield
+        return
+    from langfuse import propagate_attributes  # noqa: PLC0415
+
+    with propagate_attributes(session_id=session_id):
+        yield
 
 
 def flush_observability() -> None:

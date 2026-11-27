@@ -1,7 +1,9 @@
 """Gradio Blocks app.
 
-Phase 1: chat tab streaming the phase-1 answer chain. Phase 3/4 add the
-retrieval inspector (chunks, Cypher, provenance) and document ingest tab.
+Phase 1: chat tab streaming the history-aware answer chain (ADR-0007). The
+Gradio session hash keys the conversation thread, so every exchange in one
+page load shares memory and one Langfuse session. Phase 3/4 add the retrieval
+inspector (chunks, Cypher, provenance) and document ingest tab.
 """
 
 from collections.abc import Iterator
@@ -10,9 +12,11 @@ from typing import Any
 from graphrag_service.rag.answer import stream_answer
 
 
-def _chat(message: str, history: list[Any]) -> Iterator[str]:
-    """Gradio chat callback: stream chain tokens, passing history through."""
-    yield from stream_answer(message)
+def _chat(message: str, history: list[Any], request: Any) -> Iterator[str]:
+    """Gradio chat callback: stream tokens with server-side thread memory."""
+    session_hash = getattr(request, "session_hash", None)
+    session_id = f"gr-{session_hash}" if session_hash else "gr-anonymous"
+    yield from stream_answer(message, session_id=session_id)
 
 
 def build_demo() -> Any:

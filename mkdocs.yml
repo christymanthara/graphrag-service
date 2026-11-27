@@ -36,6 +36,7 @@ nav:
       - ADR-0004 Gradio in FastAPI: adr/adr-0004-gradio-mounted-in-fastapi.md
       - ADR-0005 Import contracts: adr/adr-0005-import-contracts.md
       - ADR-0006 MkDocs over Docusaurus: adr/adr-0006-mkdocs-over-docusaurus.md
+      - ADR-0007 Conversation memory: adr/adr-0007-tiered-conversation-memory.md
   - API reference:
       - config: api/config.md
       - graph: api/graph.md

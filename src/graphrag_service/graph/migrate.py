@@ -1,8 +1,12 @@
 """Minimal migration runner for graph schema changes.
 
 Migrations are numbered ``*.cypher`` files in ``graph/migrations/``. Each file
-may contain multiple statements separated by ``;`` + newline. Applied files are
-recorded as ``(:_Migration {id})`` nodes, so re-running is idempotent.
+may contain multiple statements separated by ``;`` + newline. Comment-only
+blocks (``//`` or ``--`` line comments) are ignored. Applied files are recorded
+as ``(:_Migration {id})`` nodes, so re-running is idempotent.
+
+Note: Cypher itself only supports ``//`` and ``/* */`` comments — never use
+``--`` inside a statement.
 """
 
 import re
@@ -22,7 +26,7 @@ def split_statements(text: str) -> list[str]:
 
     def is_statement(chunk: str) -> bool:
         lines = [line for line in chunk.strip().splitlines() if line.strip()]
-        return bool(lines) and not all(line.lstrip().startswith("--") for line in lines)
+        return bool(lines) and not all(line.lstrip().startswith(("//", "--")) for line in lines)
 
     return [c.strip() for c in _STATEMENT_SEPARATOR.split(text) if is_statement(c)]
 

@@ -23,6 +23,7 @@ class AppSettings(BaseSettings):
     log_level: str = "INFO"
     host: str = "0.0.0.0"
     port: int = 8000
+    chat_history_window: int = 10
 
 
 class Neo4jSettings(BaseSettings):
