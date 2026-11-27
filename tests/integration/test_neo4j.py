@@ -10,6 +10,7 @@ def test_migrations_apply_idempotently() -> None:
     from testcontainers.neo4j import Neo4jContainer
 
     from graphrag_service.config import Neo4jSettings, Settings
+    from graphrag_service.graph.driver import close_sync_driver
     from graphrag_service.graph.migrate import run_migrations
 
     with Neo4jContainer("neo4j:2026.10.2") as neo4j:
@@ -20,10 +21,13 @@ def test_migrations_apply_idempotently() -> None:
                 password=neo4j.password,
             )
         )
-        first = run_migrations(settings)
-        second = run_migrations(settings)
-        assert first, "first run should apply migrations"
-        assert second == [], "second run should be a no-op"
+        try:
+            first = run_migrations(settings)
+            second = run_migrations(settings)
+            assert first, "first run should apply migrations"
+            assert second == [], "second run should be a no-op"
+        finally:
+            close_sync_driver()
 
 
 @pytest.mark.integration
