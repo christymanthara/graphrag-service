@@ -1,0 +1,71 @@
+site_name: graphrag-service
+site_description: Production-grade GraphRAG service built on LangChain, Neo4j and Langfuse
+site_url: https://christymanthara.github.io/graphrag-service/
+repo_url: https://github.com/christymanthara/graphrag-service
+repo_name: christymanthara/graphrag-service
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.footer
+    - content.code.copy
+  palette:
+    - scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Architecture: architecture.md
+  - Working on this repo: working-on-this-repo.md
+  - Changelog: changelog.md
+  - Decision records:
+      - Why: adr/index.md
+      - ADR-0001 uv & single package: adr/adr-0001-uv-single-package.md
+      - ADR-0002 Model-call surface: adr/adr-0002-langchain-model-surface.md
+      - ADR-0003 Langfuse: adr/adr-0003-langfuse-observability.md
+      - ADR-0004 Gradio in FastAPI: adr/adr-0004-gradio-mounted-in-fastapi.md
+      - ADR-0005 Import contracts: adr/adr-0005-import-contracts.md
+      - ADR-0006 MkDocs over Docusaurus: adr/adr-0006-mkdocs-over-docusaurus.md
+  - API reference:
+      - config: api/config.md
+      - graph: api/graph.md
+      - llm: api/llm.md
+      - rag: api/rag.md
+      - observability: api/observability.md
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: google
+            show_root_heading: true
+            show_source: true
+
+watch:
+  - src
+
+markdown_extensions:
+  - admonition
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.snippets:
+      base_path: [., docs]
+      check_paths: true

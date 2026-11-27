@@ -19,6 +19,9 @@ wheels/
 .coverage
 htmlcov/
 
+# Docs build output
+site/
+
 # Local data (documents, exports) — never commit corpora
 data/
 

@@ -1,0 +1,21 @@
+# Decision records
+
+ADRs capture **why** the repo is built the way it is, so future contributors (and
+future sessions with AI assistants) don't re-litigate settled choices or break them
+by accident.
+
+Rules of thumb:
+
+- One ADR per decision, numbered `adr-NNNN-short-title.md`, never renumbered.
+- Accepted ADRs are **immutable** — to change course, write a new ADR that supersedes
+  the old one and mark the old one `Superseded by ADR-NNNN`.
+- Keep them short: Context → Decision → Consequences.
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](adr-0001-uv-single-package.md) | uv + single-package src layout | Accepted |
+| [0002](adr-0002-langchain-model-surface.md) | LangChain as the only model-call surface; Neo4j libraries confined | Accepted |
+| [0003](adr-0003-langfuse-observability.md) | Langfuse for tracing, evals, prompt management | Accepted |
+| [0004](adr-0004-gradio-mounted-in-fastapi.md) | Gradio UI mounted into the FastAPI app | Accepted |
+| [0005](adr-0005-import-contracts.md) | Architecture boundaries enforced by import-linter | Accepted |
+| [0006](adr-0006-mkdocs-over-docusaurus.md) | MkDocs Material over Docusaurus for the docs site | Accepted |

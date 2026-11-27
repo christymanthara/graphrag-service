@@ -29,6 +29,20 @@ uv run graphrag hello   # smoke test: traced LLM round-trip
 Smoke test order: `compose-up` → wait for Neo4j → `migrate` → set `OPENAI_API_KEY`
 (+ Langfuse keys) in `.env` → `graphrag hello` → see the trace in Langfuse.
 
+## Documentation
+
+Full docs live in [`docs/`](docs/) and are published to GitHub Pages on every push
+to `main` — **https://christymanthara.github.io/graphrag-service/**.
+
+- **Architecture** (`docs/architecture.md`) — layers, request flow, data model
+- **Decision records** (`docs/adr/`) — why the stack looks like this (ADR-0001…0006)
+- **Changelog** (`CHANGELOG.md`) — what changed, when (Keep a Changelog)
+- **Working on this repo** (`docs/working-on-this-repo.md`) — conventions, migrations,
+  how to add an ADR
+- `AGENTS.md` — repo conventions for AI-assisted work
+
+Locally: `make docs` (live-reload) or `make docs-build` (strict build, same as CI).
+
 ## Layout
 
 | Path | Role |

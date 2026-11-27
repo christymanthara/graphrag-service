@@ -1,0 +1,51 @@
+# Architecture
+
+## Layers
+
+| Path | Role | May import |
+|---|---|---|
+| `graph/` | Neo4j driver, migrations, repositories — **only** layer touching Neo4j | `neo4j`, `langchain_neo4j` |
+| `ingestion/` | documents → knowledge graph pipeline | `graph/`, `llm/`, `prompts/` |
+| `retrieval/` | vector / local / global / Cypher retrievers | `graph/`, `llm/` |
+| `rag/` | LangChain chains, agent, structured outputs | `retrieval/`, `llm/`, `observability/` |
+| `llm/` | model factories per role, rate/cost gating | `langchain` |
+| `prompts/` | YAML prompts shared with Langfuse prompt management | — |
+| `observability/` | structlog, Langfuse handler, redaction | `langfuse` |
+| `evals/` | golden datasets, Langfuse experiments | `langfuse`, `rag/` |
+| `api/` | FastAPI app, routes, middleware | `rag/`, `observability/` (not `graph/` internals beyond driver mgmt) |
+| `ui/` | Gradio frontend (thin client) | `rag/`, `ingestion/` |
+| `worker/` | ARQ tasks for async ingestion | `ingestion/`, `observability/` |
+| `cli/` | operator commands | anything, via layers |
+
+These boundaries are enforced by [import-linter](https://import-linter.readthedocs.io/)
+— see [ADR-0005](adr/adr-0005-import-contracts.md). `make lint` runs them.
+
+## Request flow (phase 1)
+
+```mermaid
+flowchart LR
+    C[Client] -->|POST /v1/query| API[FastAPI app]
+    B[Browser] -->|/ui| G[Gradio mount] --> API
+    API --> RAG[rag.answer chain]
+    G --> RAG
+    RAG -->|models| O[OpenAI]
+    RAG -->|callbacks| LF[Langfuse]
+    API -.->|driver| N[(Neo4j)]
+    CLI[graphrag CLI] --> M[graph.migrate] --> N
+```
+
+Phase 3 inserts retrieval between `API` and `RAG`; phase 4 adds the worker between
+the ingest endpoint and `ingestion/`.
+
+## Single-path principle
+
+Every caller — API route, CLI command, Gradio callback, worker task — goes through
+the same layer functions (`rag.answer`, later `ingestion.pipeline`). There is exactly
+one path into the graph; retries, re-ingestion and evals reuse it.
+
+## Data model (current)
+
+`0001_init.cypher` defines uniqueness constraints on `(:Document)`, `(:Chunk)`,
+`(:Entity)`, `(:Community)` plus a full-text index on entity names. Vector indexes
+arrive in a later migration once the embedding dimension is final. Applied migrations
+are tracked as `(: _Migration {id})` nodes; re-running is a no-op.

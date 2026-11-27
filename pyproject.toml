@@ -37,6 +37,11 @@ dev = [
     "import-linter>=2.3",
     "pre-commit>=4.0",
 ]
+docs = [
+    "mkdocs>=1.6",
+    "mkdocs-material>=9.5",
+    "mkdocstrings[python]>=0.26",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
