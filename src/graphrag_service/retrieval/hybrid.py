@@ -6,10 +6,11 @@ never need calibrating: each list contributes 1/(k + rank). Provenance of every
 result is preserved (``origins``), and duplicates across lists are merged.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from graphrag_service.retrieval.base import Retrieved
 from graphrag_service.retrieval.fulltext import fulltext_search
+from graphrag_service.retrieval.global_search import global_search
 from graphrag_service.retrieval.local import entity_search
 from graphrag_service.retrieval.vector import vector_search
 
@@ -78,9 +79,9 @@ class HybridOptions:
     semantic: bool = True
     keywords: bool = True
     entities: bool = True
+    global_: bool = True  # community-summary leg (empty until communities are built)
     per_leg_k: int = 6
     max_entities: int = 5
-    extras: dict[str, object] = field(default_factory=dict)
 
 
 def hybrid_search(question: str, options: HybridOptions | None = None) -> list[Retrieved]:
@@ -93,4 +94,6 @@ def hybrid_search(question: str, options: HybridOptions | None = None) -> list[R
         lists.append(fulltext_search(question, options.per_leg_k))
     if options.entities:
         lists.append(entity_search(question, options.per_leg_k, options.max_entities))
+    if options.global_:
+        lists.append(global_search(question, k=3))
     return fuse(lists, options.k)

@@ -177,6 +177,32 @@ def reembed(
 
 
 @app.command()
+def resolve(
+    threshold: Annotated[float, typer.Option(help="Name-similarity threshold (0-1).")] = 0.92,
+) -> None:
+    """Merge near-duplicate entities across the whole graph (ADR-0014)."""
+    from graphrag_service.ingestion.resolution import resolve_entities  # noqa: PLC0415
+
+    report = resolve_entities(threshold=threshold)
+    typer.echo(f"merged {report.merged} duplicate entities in {report.groups} groups")
+
+
+@app.command()
+def communities(
+    min_size: Annotated[int, typer.Option(help="Skip communities smaller than this.")] = 2,
+) -> None:
+    """Detect communities (GDS Leiden) and write LLM summaries (ADR-0014)."""
+    from graphrag_service.ingestion.communities import build_communities  # noqa: PLC0415
+    from graphrag_service.observability.tracing import flush_observability  # noqa: PLC0415
+
+    result = build_communities(min_size=min_size)
+    typer.echo(
+        f"communities detected: {result['communities']}, summaries written: {result['summaries']}"
+    )
+    flush_observability()
+
+
+@app.command()
 def version() -> None:
     """Print the service version."""
     typer.echo(__version__)

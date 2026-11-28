@@ -7,6 +7,17 @@ All notable changes to this project are documented in this file. The format foll
 ## [Unreleased]
 
 ### Added
+- **Phase 4 — async pipeline, entity resolution, communities, global search**
+  (ADR-0013/0014): Redis/ARQ worker (`make worker`; compose `redis` + `worker`
+  services) running the same pipeline functions; `POST /v1/documents` enqueues
+  (202 + job_id) with `GET /v1/documents/jobs/{id}` status, and
+  `POST /v1/documents/sync` keeps the synchronous path; `graphrag resolve`
+  deterministically merges near-duplicate entities (type-partitioned difflib
+  clustering, degree-based canonical choice, edge re-pointing); `graphrag
+  communities` runs GDS Leiden over the entity graph and writes LLM summaries to
+  `(:Community)` nodes with `IN_COMMUNITY` links; a fourth hybrid retrieval leg
+  (`global`) ranks community summaries by embedding similarity so broad questions
+  blend summary- and chunk-level evidence.
 - **Local embeddings** (ADR-0012): `GRAPHRAG_EMBEDDING_BACKEND=local` switches
   embeddings to sentence-transformers on this machine (default
   `google/embeddinggemma-2`, 768 dims, task-prompt conventions applied, vectors

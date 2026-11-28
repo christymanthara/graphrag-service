@@ -20,10 +20,17 @@ services:
       timeout: 10s
       retries: 12
 
-  # Phase 4 enables the async ingestion worker; Redis is provisioned then.
-  # redis:
-  #   image: redis:8-alpine
-  #   ports: ["6379:6379"]
+  redis:
+    # Queue for the ARQ ingestion worker (phase 4).
+    image: redis:8-alpine
+    container_name: graphrag-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   api:
     build:
@@ -34,10 +41,30 @@ services:
     environment:
       GRAPHRAG_ENV: local
       NEO4J_URI: bolt://neo4j:7687
+      GRAPHRAG_REDIS_URL: redis://redis:6379
     ports:
       - "8000:8000"
     depends_on:
       neo4j:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: graphrag-worker
+    env_file: ../.env
+    environment:
+      GRAPHRAG_ENV: local
+      NEO4J_URI: bolt://neo4j:7687
+      GRAPHRAG_REDIS_URL: redis://redis:6379
+    command: ["arq", "graphrag_service.worker.app.WorkerSettings"]
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
 volumes:

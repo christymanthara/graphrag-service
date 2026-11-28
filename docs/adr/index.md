@@ -25,3 +25,5 @@ Rules of thumb:
 | [0010](adr-0010-hybrid-retrieval-citations.md) | Hybrid retrieval (vector/keyword/entity, RRF) and the citation contract | Accepted |
 | [0011](adr-0011-golden-set-evals.md) | Golden-set evals as a regression gate (retrieval gate + LLM judge) | Accepted |
 | [0012](adr-0012-local-embeddings-embeddinggemma.md) | Local embeddings: google/embeddinggemma-2 (768d) via sentence-transformers | Accepted |
+| [0013](adr-0013-async-ingestion-arq.md) | Async ingestion on Redis/ARQ with a job-status API | Accepted |
+| [0014](adr-0014-resolution-communities-global.md) | Entity resolution, GDS communities and global search | Accepted |

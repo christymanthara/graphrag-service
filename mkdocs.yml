@@ -42,6 +42,8 @@ nav:
       - ADR-0010 Hybrid retrieval & citations: adr/adr-0010-hybrid-retrieval-citations.md
       - ADR-0011 Golden-set evals: adr/adr-0011-golden-set-evals.md
       - ADR-0012 Local embeddings: adr/adr-0012-local-embeddings-embeddinggemma.md
+      - ADR-0013 Async ingestion (ARQ): adr/adr-0013-async-ingestion-arq.md
+      - ADR-0014 Resolution, communities, global: adr/adr-0014-resolution-communities-global.md
   - API reference:
       - config: api/config.md
       - graph: api/graph.md

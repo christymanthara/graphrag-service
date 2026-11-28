@@ -76,7 +76,7 @@ uv run pytest -m integration   # spins up Neo4j in Docker via testcontainers
 1. ✅ Skeleton: settings, logging, tracing, driver, migrations, health, phase-1 chain
 2. ✅ Ingestion pipeline (loaders incl. audio/video, chunking, extraction, writer) + `graphrag ingest` + `POST /v1/documents`
 3. ✅ Hybrid retrieval (vector/keyword/entity, RRF fusion), citations on `/v1/query`, inspector tab, golden-set eval gate
-4. Redis worker, async ingest, entity resolution, communities, global search
+4. ✅ Redis/ARQ worker, async ingest with job status, entity resolution, communities (GDS Leiden + summaries), global search
 5. Hardening: redaction, rate limits, k8s overlays, release pipeline
 
 ## Security
