@@ -25,6 +25,8 @@ class AppSettings(BaseSettings):
     port: int = 8000
     chat_history_window: int = 10
     media_dir: str = "data/media"
+    # LLM graph extraction during ingestion (embed-only ingestion works without it)
+    extract_entities: bool = True
     # ARQ/Redis for async ingestion jobs (phase 4)
     redis_url: str = "redis://localhost:6379"
     # Embedding backend: "openai" (API via OPENAI_* settings) or "local"

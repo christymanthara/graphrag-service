@@ -82,7 +82,7 @@ def _redis_settings() -> Any:
 async def post_document(body: IngestTextRequest) -> IngestAccepted:
     """Enqueue an ingestion job on the worker."""
     pool = await _pool_or_503()
-    job = await pool.enqueue_job("ingest_document", body.source, body.text, job_id=uuid4().hex)
+    job = await pool.enqueue_job("ingest_document", body.source, body.text, _job_id=uuid4().hex)
     return IngestAccepted(job_id=str(job.job_id))
 
 
@@ -91,12 +91,23 @@ async def get_document_job(job_id: str) -> JobStatus:
     """Report the status/result of an ingestion job."""
     pool = await _pool_or_503()
     job = Job(job_id, pool)
-    status = str(await job.status())
+    status = str(await job.status()).rsplit(".", 1)[-1]  # "JobStatus.complete" → "complete"
     result: dict[str, Any] | None = None
     error: str | None = None
     if status == "complete":
-        info = await job.result_info()
-        result = dict(info.result) if info and info.success and info.result is not None else None
+        info = None
+        try:
+            info = await job.result_info()
+        except Exception:  # noqa: BLE001 — failed results store pickled exceptions that
+            # may not deserialize in this process (e.g. provider error classes)
+            status = "failed"
+            error = "job failed; result unavailable in the API process (see worker logs)"
+        if info is not None:
+            if info.success and isinstance(info.result, dict):
+                result = dict(info.result)
+            elif not info.success:
+                status = "failed"
+                error = str(info.result)[:500] if info.result is not None else "job failed"
     elif status == "not_found":
         error = "unknown job id (result may have expired)"
     return JobStatus(job_id=job_id, status=status, result=result, error=error)

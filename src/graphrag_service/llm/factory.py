@@ -11,6 +11,7 @@ from typing import Any
 from langchain_core.embeddings import Embeddings
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from pydantic import SecretStr
 
 from graphrag_service.config import get_settings
 
@@ -30,12 +31,22 @@ def get_chat_model(role: str = "answer") -> BaseChatModel:
 
     Honors ``OPENAI_BASE_URL`` for OpenAI-compatible endpoints (OpenRouter,
     LiteLLM, vLLM, Ollama/LM Studio…); empty means the official OpenAI API.
+    The api_key is always passed explicitly — pydantic-settings reads it from
+    ``.env`` without exporting it, so SDK env-sniffing would miss it.
     """
     s = get_settings().openai
     temperature = _ROLE_TEMPERATURE.get(role, 0.2)
+    api_key = SecretStr(s.api_key) if s.api_key else None
     if s.base_url:
-        return ChatOpenAI(model=s.model, temperature=temperature, base_url=s.base_url)
-    return ChatOpenAI(model=s.model, temperature=temperature)
+        return ChatOpenAI(
+            model=s.model, temperature=temperature, base_url=s.base_url, api_key=api_key
+        )
+    return ChatOpenAI(model=s.model, temperature=temperature, api_key=api_key)
+
+
+def chat_credentials_available() -> bool:
+    """Whether the chat model can be constructed (answers, extraction, judge)."""
+    return bool(get_settings().openai.api_key)
 
 
 def get_embeddings() -> Embeddings:
@@ -55,9 +66,12 @@ def get_embeddings() -> Embeddings:
         return LocalEmbeddings(s.app.local_embedding_model)
     openai_settings = s.openai
     embeddings_base_url = openai_settings.embedding_base_url or openai_settings.base_url
+    api_key = SecretStr(openai_settings.api_key) if openai_settings.api_key else None
     if embeddings_base_url:
-        return OpenAIEmbeddings(model=openai_settings.embedding_model, base_url=embeddings_base_url)
-    return OpenAIEmbeddings(model=openai_settings.embedding_model)
+        return OpenAIEmbeddings(
+            model=openai_settings.embedding_model, base_url=embeddings_base_url, api_key=api_key
+        )
+    return OpenAIEmbeddings(model=openai_settings.embedding_model, api_key=api_key)
 
 
 def get_audio_client() -> Any:

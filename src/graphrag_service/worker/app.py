@@ -4,10 +4,13 @@ One path into the graph still holds — the worker calls the same pipeline and
 maintenance functions as the CLI and API. Jobs are identified by ARQ job ids;
 ``GET /v1/documents/jobs/{job_id}`` reads their status from Redis.
 
-Run locally: ``uv run graphrag worker`` (needs Redis, see docker-compose).
+Run locally: ``make worker`` (i.e. ``uv run arq
+graphrag_service.worker.app.WorkerSettings``; needs Redis, see docker-compose).
 """
 
 from typing import Any
+
+from arq.connections import RedisSettings
 
 from graphrag_service.config import get_settings
 from graphrag_service.observability.logging import get_logger
@@ -77,10 +80,5 @@ class WorkerSettings:
     max_jobs = 4
     job_timeout = 1800  # video ingestion + summarization can be slow
     keep_result = 86400
-
-    @classmethod
-    def redis_settings(cls) -> Any:
-        from arq.connections import RedisSettings  # noqa: PLC0415
-
-        url = get_settings().app.redis_url
-        return RedisSettings.from_dsn(url)
+    # plain attribute (ARQ reads .host/.port off it directly); built at import time
+    redis_settings: RedisSettings = RedisSettings.from_dsn(get_settings().app.redis_url)

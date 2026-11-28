@@ -6,6 +6,7 @@ path into the graph. Re-ingesting the same source is a no-op thanks to stable id
 
 from pathlib import Path
 
+from graphrag_service.config import get_settings
 from graphrag_service.ingestion.chunking import ChunkingConfig, chunk_document, chunk_text
 from graphrag_service.ingestion.embeddings import embed_texts
 from graphrag_service.ingestion.extraction.transformer import extract_from_chunks
@@ -43,9 +44,17 @@ def _ingest(
     doc: RawDocument, cfg: ChunkingConfig, segments: list[TranscriptSegment]
 ) -> IngestResult:
     """Shared tail: chunk → embed → extract → write."""
+    from graphrag_service.llm.factory import chat_credentials_available  # noqa: PLC0415
+
     chunks = _chunk_video(doc, cfg, segments) if segments else chunk_document(doc, cfg)
     embeddings = embed_texts([c.text for c in chunks])
-    entities, relations, mentions = extract_from_chunks(chunks)
+    entities: list = []
+    relations: list = []
+    mentions: dict[str, list[str]] = {}
+    if get_settings().app.extract_entities and chat_credentials_available():
+        entities, relations, mentions = extract_from_chunks(chunks)
+    elif not chat_credentials_available():
+        logger.warning("extraction_skipped_no_chat_credentials", doc_id=doc.id)
     write_ingested(doc, chunks, embeddings, entities, relations, mentions, segments=segments)
     logger.info(
         "ingest_complete",
