@@ -53,7 +53,9 @@ def test_hybrid_retrieval_legs(monkeypatch: pytest.MonkeyPatch) -> None:
         get_settings.cache_clear()
         run_migrations(get_settings())
 
-        embedder = KeywordHashEmbedder(size=1536)  # must match the chunk_embedding index dims
+        embedder = KeywordHashEmbedder(
+            size=768
+        )  # must match the chunk_embedding index dims (0005: EmbeddingGemma-2)
         monkeypatch.setattr(
             "graphrag_service.ingestion.embeddings.get_embeddings", lambda: embedder
         )

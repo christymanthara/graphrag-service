@@ -22,6 +22,8 @@ def _isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
         "NEO4J_PASSWORD",
         "NEO4J_DATABASE",
         "OPENAI_TRANSCRIBE_MODEL",
+        "GRAPHRAG_EMBEDDING_BACKEND",
+        "GRAPHRAG_LOCAL_EMBEDDING_MODEL",
     ):
         monkeypatch.delenv(var, raising=False)
     for var, value in {
@@ -33,6 +35,8 @@ def _isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
         "OPENAI_MODEL": "gpt-4o-mini",
         "OPENAI_EMBEDDING_MODEL": "text-embedding-3-small",
         "GRAPHRAG_MEDIA_DIR": "data/media",
+        "GRAPHRAG_EMBEDDING_BACKEND": "openai",
+        "GRAPHRAG_LOCAL_EMBEDDING_MODEL": "google/embeddinggemma-2",
     }.items():
         monkeypatch.setenv(var, value)
     get_settings.cache_clear()

@@ -73,6 +73,17 @@ MATCH (e:Entity {id: row.entityId})
 MERGE (e)-[:MENTIONED_IN]->(c)
 """
 
+_CHUNK_TEXTS = """
+MATCH (c:Chunk) WHERE c.text IS NOT NULL
+RETURN c.id AS chunkId, c.text AS text ORDER BY c.id
+"""
+
+_SET_CHUNK_EMBEDDING = """
+UNWIND $rows AS row
+MATCH (c:Chunk {id: row.chunkId})
+SET c.embedding = row.embedding
+"""
+
 
 def _db() -> str:
     return get_settings().neo4j.database
@@ -161,3 +172,15 @@ def write_mentions(mentions: dict[str, list[str]]) -> None:
     ]
     if rows:
         _run(_WRITE_MENTIONS, rows=rows)
+
+
+def chunk_texts() -> list[tuple[str, str]]:
+    """All chunk ids with their text, ordered (for re-embedding after a model switch)."""
+    records, _, _ = get_sync_driver().execute_query(_CHUNK_TEXTS, database_=_db())
+    return [(str(r["chunkId"]), str(r["text"])) for r in records]
+
+
+def set_chunk_embeddings(pairs: list[tuple[str, list[float]]]) -> None:
+    rows = [{"chunkId": chunk_id, "embedding": embedding} for chunk_id, embedding in pairs]
+    if rows:
+        _run(_SET_CHUNK_EMBEDDING, rows=rows)

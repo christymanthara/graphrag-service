@@ -7,6 +7,12 @@ All notable changes to this project are documented in this file. The format foll
 ## [Unreleased]
 
 ### Added
+- **Local embeddings** (ADR-0012): `GRAPHRAG_EMBEDDING_BACKEND=local` switches
+  embeddings to sentence-transformers on this machine (default
+  `google/embeddinggemma-2`, 768 dims, task-prompt conventions applied, vectors
+  L2-normalized); new `local-embeddings` extra; migration `0005` re-creates the
+  vector index at 768 dims; new `graphrag reembed` command re-embeds all chunks
+  after a backend/model switch.
 - **Phase 3 — hybrid retrieval & citations** (ADR-0010): three retrieval legs
   (vector / keyword fulltext / entity expansion via `MENTIONED_IN`) fused with
   reciprocal rank fusion; migration `0004_chunk_fulltext`; retrieval-augmented

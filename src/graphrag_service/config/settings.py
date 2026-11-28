@@ -25,6 +25,10 @@ class AppSettings(BaseSettings):
     port: int = 8000
     chat_history_window: int = 10
     media_dir: str = "data/media"
+    # Embedding backend: "openai" (API via OPENAI_* settings) or "local"
+    # (sentence-transformers, runs on this machine — see ADR-0012).
+    embedding_backend: str = "openai"
+    local_embedding_model: str = "google/embeddinggemma-2"
 
 
 class Neo4jSettings(BaseSettings):

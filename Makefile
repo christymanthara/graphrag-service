@@ -1,6 +1,6 @@
 .PHONY: setup dev ui test lint fmt migrate docs docs-build compose-up compose-down
 
-setup: ; uv sync --all-extras --group dev
+setup: ; uv sync --all-extras --all-groups
 dev: ; uv run uvicorn graphrag_service.api.main:create_app --factory --reload
 ui: ; uv run graphrag ui
 test: ; uv run pytest

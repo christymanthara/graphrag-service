@@ -164,6 +164,19 @@ def eval(
 
 
 @app.command()
+def reembed(
+    batch_size: Annotated[int, typer.Option(help="Chunks per embedding batch.")] = 64,
+) -> None:
+    """Re-embed all chunks with the current embedding backend (after a model switch)."""
+    from graphrag_service.ingestion.embeddings import reembed_all  # noqa: PLC0415
+    from graphrag_service.observability.tracing import flush_observability  # noqa: PLC0415
+
+    count = reembed_all(batch_size)
+    typer.echo(f"re-embedded {count} chunks")
+    flush_observability()
+
+
+@app.command()
 def version() -> None:
     """Print the service version."""
     typer.echo(__version__)

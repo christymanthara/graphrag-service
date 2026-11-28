@@ -8,6 +8,7 @@ answering later, without touching call sites.
 
 from typing import Any
 
+from langchain_core.embeddings import Embeddings
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 
@@ -37,17 +38,26 @@ def get_chat_model(role: str = "answer") -> BaseChatModel:
     return ChatOpenAI(model=s.model, temperature=temperature)
 
 
-def get_embeddings() -> OpenAIEmbeddings:
-    """Return the embedding model used for chunks, entities and summaries.
+def get_embeddings() -> Embeddings:
+    """Return the embedding model used for chunks and retrieval.
 
-    Uses ``OPENAI_EMBEDDING_BASE_URL`` when set (some providers — e.g. Z.AI/GLM —
-    serve chat and embeddings on different endpoints), else ``OPENAI_BASE_URL``.
+    Backend is chosen by ``GRAPHRAG_EMBEDDING_BACKEND``:
+    - ``"openai"`` (default): API embeddings via OPENAI_* settings;
+      ``OPENAI_EMBEDDING_BASE_URL`` overrides the endpoint when the provider
+      serves embeddings separately from chat (e.g. Z.AI/GLM).
+    - ``"local"``: sentence-transformers on this machine (default model
+      google/embeddinggemma-2, ADR-0012) — no API calls, 768-dim vectors.
     """
-    s = get_settings().openai
-    embeddings_base_url = s.embedding_base_url or s.base_url
+    s = get_settings()
+    if s.app.embedding_backend == "local":
+        from graphrag_service.llm.local_embeddings import LocalEmbeddings  # noqa: PLC0415
+
+        return LocalEmbeddings(s.app.local_embedding_model)
+    openai_settings = s.openai
+    embeddings_base_url = openai_settings.embedding_base_url or openai_settings.base_url
     if embeddings_base_url:
-        return OpenAIEmbeddings(model=s.embedding_model, base_url=embeddings_base_url)
-    return OpenAIEmbeddings(model=s.embedding_model)
+        return OpenAIEmbeddings(model=openai_settings.embedding_model, base_url=embeddings_base_url)
+    return OpenAIEmbeddings(model=openai_settings.embedding_model)
 
 
 def get_audio_client() -> Any:

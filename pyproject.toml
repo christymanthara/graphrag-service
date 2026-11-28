@@ -23,6 +23,7 @@ dependencies = [
 ui = ["gradio>=6.32"]
 anthropic = ["langchain-anthropic"]
 bedrock = ["langchain-aws"]
+local-embeddings = ["sentence-transformers>=4"]
 
 [project.scripts]
 graphrag = "graphrag_service.cli.main:app"

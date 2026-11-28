@@ -29,7 +29,7 @@ def test_ingest_pipeline_and_idempotency(monkeypatch: pytest.MonkeyPatch) -> Non
         get_settings.cache_clear()
         run_migrations(get_settings())
 
-        fake = DeterministicFakeEmbedding(size=1536)
+        fake = DeterministicFakeEmbedding(size=768)
         monkeypatch.setattr("graphrag_service.ingestion.embeddings.get_embeddings", lambda: fake)
         monkeypatch.setattr(
             pipeline, "extract_from_chunks", lambda chunks, ontology=None: ([], [], {})
