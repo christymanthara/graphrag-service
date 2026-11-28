@@ -34,10 +34,15 @@ def get_chat_model(role: str = "answer") -> BaseChatModel:
 
 
 def get_embeddings() -> OpenAIEmbeddings:
-    """Return the embedding model used for chunks, entities and summaries."""
+    """Return the embedding model used for chunks, entities and summaries.
+
+    Uses ``OPENAI_EMBEDDING_BASE_URL`` when set (some providers — e.g. Z.AI/GLM —
+    serve chat and embeddings on different endpoints), else ``OPENAI_BASE_URL``.
+    """
     s = get_settings().openai
-    if s.base_url:
-        return OpenAIEmbeddings(model=s.embedding_model, base_url=s.base_url)
+    embeddings_base_url = s.embedding_base_url or s.base_url
+    if embeddings_base_url:
+        return OpenAIEmbeddings(model=s.embedding_model, base_url=embeddings_base_url)
     return OpenAIEmbeddings(model=s.embedding_model)
 
 

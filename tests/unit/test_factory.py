@@ -30,6 +30,21 @@ def test_embeddings_honor_base_url(monkeypatch: pytest.MonkeyPatch) -> None:
     assert embeddings.openai_api_base == "https://openrouter.ai/api/v1"
 
 
+def test_embeddings_fall_back_to_base_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://api.example.com/v1")
+    monkeypatch.delenv("OPENAI_EMBEDDING_BASE_URL", raising=False)
+    embeddings = get_embeddings()
+    assert embeddings.openai_api_base == "https://api.example.com/v1"
+
+
+def test_embeddings_endpoint_override_wins(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Z.AI-style split: chat on the coding endpoint, embeddings on the PaaS endpoint."""
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://open.bigmodel.cn/api/coding/paas/v4")
+    monkeypatch.setenv("OPENAI_EMBEDDING_BASE_URL", "https://open.bigmodel.cn/api/paas/v4")
+    assert get_embeddings().openai_api_base == "https://open.bigmodel.cn/api/paas/v4"
+    assert get_chat_model().openai_api_base == "https://open.bigmodel.cn/api/coding/paas/v4"
+
+
 def test_audio_client_honors_base_url(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("OPENAI_BASE_URL", "http://localhost:4000/v1")
     client = get_audio_client()

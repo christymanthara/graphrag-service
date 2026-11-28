@@ -38,6 +38,13 @@ Fill in at least `OPENAI_API_KEY` (answers) and, for tracing, `LANGFUSE_PUBLIC_K
     implement `audio/transcriptions`. Azure OpenAI is not plain-OpenAI-compatible and
     would need a dedicated provider extra.
 
+    When a provider serves chat and embeddings on different endpoints, use
+    `OPENAI_EMBEDDING_BASE_URL` for embeddings only — e.g. with Z.AI/GLM:
+    `OPENAI_BASE_URL=https://open.bigmodel.cn/api/coding/paas/v4` (chat, e.g.
+    `glm-4.6`) plus `OPENAI_EMBEDDING_BASE_URL=https://open.bigmodel.cn/api/paas/v4`
+    (e.g. `embedding-3`). Remember the embedding model's vector dimension must match
+    the `:chunk_embedding` index (see [ADR-0009](adr/adr-0009-ingestion-pipeline-chunking.md)).
+
 ## 3. Start Neo4j
 
 ```bash

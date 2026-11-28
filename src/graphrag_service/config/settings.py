@@ -55,9 +55,13 @@ class OpenAISettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="OPENAI_", env_file=_ENV_FILE, extra="ignore")
 
     api_key: str = ""
-    # Any OpenAI-compatible endpoint (OpenRouter, LiteLLM, vLLM, Ollama/LM Studio…).
-    # Empty = official OpenAI. Must include the version path, e.g. …/v1.
+    # Any OpenAI-compatible endpoint (OpenRouter, LiteLLM, vLLM, Z.AI/GLM…).
+    # Empty = official OpenAI. Must include the version path, e.g. …/v1 or …/v4.
     base_url: str = ""
+    # Optional override for embeddings only (falls back to base_url). Needed when a
+    # provider serves chat and embeddings on different endpoints, e.g. Z.AI's coding
+    # endpoint (/api/coding/paas/v4) vs its general PaaS endpoint (/api/paas/v4).
+    embedding_base_url: str = ""
     model: str = "gpt-4o-mini"
     embedding_model: str = "text-embedding-3-small"
     transcribe_model: str = "whisper-1"
