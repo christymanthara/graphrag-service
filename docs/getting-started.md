@@ -29,6 +29,15 @@ Fill in at least `OPENAI_API_KEY` (answers) and, for tracing, `LANGFUSE_PUBLIC_K
 `LANGFUSE_SECRET_KEY`. All settings are env-driven with prefixes `GRAPHRAG_`, `NEO4J_`,
 `LANGFUSE_`, `OPENAI_` — see [config reference](api/config.md).
 
+!!! tip "OpenAI-compatible endpoints"
+    Point `OPENAI_BASE_URL` at any OpenAI-compatible API — e.g. OpenRouter
+    (`https://openrouter.ai/api/v1`), a LiteLLM/vLLM proxy, Ollama
+    (`http://localhost:11434/v1`) or LM Studio (`http://localhost:1234/v1`) — and set
+    `OPENAI_MODEL`/`OPENAI_EMBEDDING_MODEL` to that endpoint's model names. Chat and
+    embeddings work anywhere; audio transcription additionally requires the endpoint to
+    implement `audio/transcriptions`. Azure OpenAI is not plain-OpenAI-compatible and
+    would need a dedicated provider extra.
+
 ## 3. Start Neo4j
 
 ```bash

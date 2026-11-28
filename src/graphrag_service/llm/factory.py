@@ -21,14 +21,23 @@ _ROLE_TEMPERATURE: dict[str, float] = {
 
 
 def get_chat_model(role: str = "answer") -> BaseChatModel:
-    """Return the chat model for a role (answer, extraction, judge)."""
+    """Return the chat model for a role (answer, extraction, judge).
+
+    Honors ``OPENAI_BASE_URL`` for OpenAI-compatible endpoints (OpenRouter,
+    LiteLLM, vLLM, Ollama/LM Studio…); empty means the official OpenAI API.
+    """
     s = get_settings().openai
-    return ChatOpenAI(model=s.model, temperature=_ROLE_TEMPERATURE.get(role, 0.2))
+    temperature = _ROLE_TEMPERATURE.get(role, 0.2)
+    if s.base_url:
+        return ChatOpenAI(model=s.model, temperature=temperature, base_url=s.base_url)
+    return ChatOpenAI(model=s.model, temperature=temperature)
 
 
 def get_embeddings() -> OpenAIEmbeddings:
     """Return the embedding model used for chunks, entities and summaries."""
     s = get_settings().openai
+    if s.base_url:
+        return OpenAIEmbeddings(model=s.embedding_model, base_url=s.base_url)
     return OpenAIEmbeddings(model=s.embedding_model)
 
 
@@ -39,8 +48,13 @@ def get_audio_client() -> Any:
     langchain-openai 1.x has no transcription surface. Built here so provider
     config stays in one place (and Langfuse has nothing to trace — this is not
     a chat call; the resulting segments are ingested like any text).
+
+    Note: OpenAI-compatible proxies must implement ``audio/transcriptions`` for
+    this to work (many only cover chat/completions and embeddings).
     """
     from openai import OpenAI  # noqa: PLC0415
 
     s = get_settings().openai
+    if s.base_url:
+        return OpenAI(api_key=s.api_key or None, base_url=s.base_url)
     return OpenAI(api_key=s.api_key or None)

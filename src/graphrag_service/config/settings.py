@@ -55,6 +55,9 @@ class OpenAISettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="OPENAI_", env_file=_ENV_FILE, extra="ignore")
 
     api_key: str = ""
+    # Any OpenAI-compatible endpoint (OpenRouter, LiteLLM, vLLM, Ollama/LM Studio…).
+    # Empty = official OpenAI. Must include the version path, e.g. …/v1.
+    base_url: str = ""
     model: str = "gpt-4o-mini"
     embedding_model: str = "text-embedding-3-small"
     transcribe_model: str = "whisper-1"

@@ -7,6 +7,9 @@ All notable changes to this project are documented in this file. The format foll
 ## [Unreleased]
 
 ### Added
+- `OPENAI_BASE_URL` support: point chat, embeddings and transcription at any
+  OpenAI-compatible endpoint (OpenRouter, LiteLLM/vLLM proxies, Ollama, LM Studio…);
+  empty/unset keeps the official OpenAI API. Azure-style auth remains out of scope.
 - **Phase 2 — ingestion pipeline** (ADR-0009): single path load → (transcribe) →
   chunk → embed → extract → write. Loaders for txt/md/pdf and audio/video;
   hierarchical chunking (markdown/paragraph structure) with opt-in semantic mode
