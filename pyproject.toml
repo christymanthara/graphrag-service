@@ -67,7 +67,7 @@ no_implicit_optional = true
 check_untyped_defs = true
 
 [[tool.mypy.overrides]]
-module = ["gradio.*", "testcontainers.*", "arq.*"]
+module = ["gradio.*", "testcontainers.*", "arq.*", "sentence_transformers.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
