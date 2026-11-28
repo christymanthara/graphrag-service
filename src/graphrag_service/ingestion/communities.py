@@ -10,6 +10,7 @@ from typing import Any
 
 from graphrag_service.config import get_settings
 from graphrag_service.graph.driver import get_sync_driver
+from graphrag_service.llm.factory import get_chat_model
 from graphrag_service.observability.logging import get_logger
 
 logger = get_logger(__name__)
@@ -96,7 +97,6 @@ def build_summaries(min_size: int = 2) -> int:
     Idempotent rebuild: existing Community nodes are cleared first, since a new
     detection run may have dissolved previous groupings.
     """
-    from graphrag_service.llm.factory import get_chat_model  # noqa: PLC0415
 
     driver = get_sync_driver()
     driver.execute_query(

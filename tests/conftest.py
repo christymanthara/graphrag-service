@@ -1,5 +1,13 @@
 """Shared test fixtures."""
 
+import os
+
+# Container startup budget (testcontainers reads these at import time — must be
+# set before any test module imports testcontainers). The GDS plugin download
+# makes Neo4j containers slower than the 120s default.
+os.environ.setdefault("TC_MAX_TRIES", "300")
+os.environ.setdefault("TC_POOLING_INTERVAL", "2")
+
 import pytest
 
 from graphrag_service.config import get_settings

@@ -137,7 +137,8 @@ def test_resolve_communities_global(monkeypatch: pytest.MonkeyPatch) -> None:
                 "get_chat_model",
                 lambda role="answer": _StubChat("Community summary text."),
             )
-            counts = communities.build_communities(min_size=2)
+            # min_size=1: Leiden often yields singleton communities on tiny graphs
+            counts = communities.build_communities(min_size=1)
             assert counts["communities"] >= 1
 
             rows, _, _ = driver.execute_query(
