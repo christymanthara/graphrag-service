@@ -7,13 +7,26 @@ All notable changes to this project are documented in this file. The format foll
 ## [Unreleased]
 
 ### Added
+- **Phase 2 — ingestion pipeline** (ADR-0009): single path load → (transcribe) →
+  chunk → embed → extract → write. Loaders for txt/md/pdf and audio/video;
+  hierarchical chunking (markdown/paragraph structure) with opt-in semantic mode
+  (`--semantic`, embedding-breakpoint cuts); ontology-constrained graph extraction
+  via `LLMGraphTransformer`; idempotent MERGE writes with entity→chunk provenance
+  (`MENTIONED_IN`) and generic `:RELATED {kind}` edges.
+- Media ingestion (ADR-0008): audio/video files persisted to `GRAPHRAG_MEDIA_DIR`
+  (default `data/media`), transcribed via `OPENAI_TRANSCRIBE_MODEL` (whisper-1,
+  timestamped segments grouped to ~60 s), chunks linked to `(:VideoSegment)` for
+  time-based citations. ffmpeg needed only for video containers.
+- Graph migration `0003_vector_index.cypher` (`:chunk_embedding`, 1536 dims, cosine).
+- CLI: `graphrag ingest <path> [--semantic]`.
+- API: `POST /v1/documents` (text ingestion; synchronous, worker offload in phase 4).
 - Conversation memory, tier 1 (ADR-0007): Neo4j-backed chat threads
   (`(:ChatSession)-[:HAS_MESSAGE]->(:ChatMessage)`), history-aware prompts in
   `rag.answer`, thread ids on `POST /v1/query` (server-generated, echoed back),
   Gradio chat keyed by page-load session hash. Session id doubles as the Langfuse
   session id; window configurable via `GRAPHRAG_CHAT_HISTORY_WINDOW` (default 10).
-- Graph migration `0002_chat_memory.cypher`; integration test for the store
-  round-trip against a Neo4j testcontainer.
+- Graph migration `0002_chat_memory.cypher`; integration tests for the memory store
+  and the ingestion pipeline (idempotency, vector index) against Neo4j testcontainers.
 
 ## [0.1.0] — 2026-11-27
 

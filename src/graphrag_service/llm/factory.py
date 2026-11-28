@@ -6,6 +6,8 @@ local. Roles let us route cheap models to extraction and strong models to
 answering later, without touching call sites.
 """
 
+from typing import Any
+
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 
@@ -28,3 +30,17 @@ def get_embeddings() -> OpenAIEmbeddings:
     """Return the embedding model used for chunks, entities and summaries."""
     s = get_settings().openai
     return OpenAIEmbeddings(model=s.embedding_model)
+
+
+def get_audio_client() -> Any:
+    """Return the raw OpenAI client for audio transcription.
+
+    Sanctioned exception to ADR-0002: chat/embeddings go through LangChain, but
+    langchain-openai 1.x has no transcription surface. Built here so provider
+    config stays in one place (and Langfuse has nothing to trace — this is not
+    a chat call; the resulting segments are ingested like any text).
+    """
+    from openai import OpenAI  # noqa: PLC0415
+
+    s = get_settings().openai
+    return OpenAI(api_key=s.api_key or None)

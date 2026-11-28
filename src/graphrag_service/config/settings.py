@@ -24,6 +24,7 @@ class AppSettings(BaseSettings):
     host: str = "0.0.0.0"
     port: int = 8000
     chat_history_window: int = 10
+    media_dir: str = "data/media"
 
 
 class Neo4jSettings(BaseSettings):
@@ -56,6 +57,7 @@ class OpenAISettings(BaseSettings):
     api_key: str = ""
     model: str = "gpt-4o-mini"
     embedding_model: str = "text-embedding-3-small"
+    transcribe_model: str = "whisper-1"
 
 
 class Settings(BaseModel):

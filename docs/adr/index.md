@@ -20,3 +20,5 @@ Rules of thumb:
 | [0005](adr-0005-import-contracts.md) | Architecture boundaries enforced by import-linter | Accepted |
 | [0006](adr-0006-mkdocs-over-docusaurus.md) | MkDocs Material over Docusaurus for the docs site | Accepted |
 | [0007](adr-0007-tiered-conversation-memory.md) | Tiered conversation memory (tier 1: Neo4j-backed threads) | Accepted |
+| [0008](adr-0008-media-ingestion.md) | Media ingestion: bytes on disk, metadata + transcripts in the graph | Accepted |
+| [0009](adr-0009-ingestion-pipeline-chunking.md) | Ingestion pipeline, identity scheme, chunking & extraction strategy | Accepted |

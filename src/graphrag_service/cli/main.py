@@ -1,9 +1,10 @@
 """Operator CLI.
 
-``uv run graphrag db migrate`` | ``db check`` | ``hello`` | ``ui``.
-The ingest/communities/eval commands arrive with phases 2-4.
+``uv run graphrag db migrate`` | ``db check`` | ``ingest`` | ``hello`` | ``ui``.
+The communities/eval commands arrive with phases 3-4.
 """
 
+from pathlib import Path
 from typing import Annotated
 
 import typer
@@ -74,6 +75,29 @@ def ui(
     import uvicorn  # noqa: PLC0415
 
     uvicorn.run(create_ui_asgi_app(), host="127.0.0.1", port=port)
+
+
+@app.command()
+def ingest(
+    path: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
+    semantic: Annotated[
+        bool, typer.Option(help="Cut chunks at embedding-distance breakpoints (slower).")
+    ] = False,
+) -> None:
+    """Ingest a document (txt/md/pdf/audio/video) into the graph."""
+    from graphrag_service.ingestion.chunking import ChunkingConfig  # noqa: PLC0415
+    from graphrag_service.ingestion.pipeline import ingest_path  # noqa: PLC0415
+    from graphrag_service.observability.tracing import flush_observability  # noqa: PLC0415
+
+    result = ingest_path(path, config=ChunkingConfig(semantic=semantic))
+    summary = (
+        f"ingested {result.source} ({result.kind}) → doc {result.doc_id}: "
+        f"{result.chunks} chunks, {result.entities} entities, {result.relations} relations"
+    )
+    if result.segments:
+        summary += f", {result.segments} transcript segments"
+    typer.echo(summary)
+    flush_observability()
 
 
 @app.command()

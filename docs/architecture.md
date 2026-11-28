@@ -34,6 +34,24 @@ flowchart LR
     CLI[graphrag CLI] --> M[graph.migrate] --> N
 ```
 
+## Ingestion flow (phase 2)
+
+```mermaid
+flowchart LR
+    CLI[graphrag ingest] --> P[ingestion.pipeline]
+    API[POST /v1/documents] --> P
+    P --> L[loaders: text/pdf/media]
+    L -->|audio/video| T[transcription: whisper + segments]
+    T --> CH[chunking: hierarchical / semantic]
+    L --> CH
+    CH --> E[embeddings]
+    CH --> X[extraction: ontology-constrained LLM]
+    P --> W[graph/repositories/ingest]
+    E --> W
+    X --> W
+    W --> N[(Neo4j: Document, Chunk, Entity, VideoSegment)]
+```
+
 Phase 3 inserts retrieval between `API` and `RAG`; phase 4 adds the worker between
 the ingest endpoint and `ingestion/`.
 
@@ -53,8 +71,14 @@ one path into the graph; retries, re-ingestion and evals reuse it.
 
 ## Data model (current)
 
-`0001_init.cypher` defines uniqueness constraints on `(:Document)`, `(:Chunk)`,
-`(:Entity)`, `(:Community)` plus a full-text index on entity names. Vector indexes
-arrive in a later migration once the embedding dimension is final. `0002_chat_memory.cypher`
-adds the `(:ChatSession)` constraint for conversation memory. Applied migrations
-are tracked as `(: _Migration {id})` nodes; re-running is a no-op.
+- `0001_init.cypher` — uniqueness constraints on `(:Document)`, `(:Chunk)`,
+  `(:Entity)`, `(:Community)` plus a full-text index on entity names.
+- `0002_chat_memory.cypher` — `(:ChatSession)` constraint for conversation memory.
+- `0003_vector_index.cypher` — `:chunk_embedding` vector index (1536 dims, cosine;
+  tied to `text-embedding-3-small` — see ADR-0009).
+- Ingested graph: `(d:Document)-[:CHUNK_OF]→(c:Chunk)` with `c.embedding` and a
+  `[:NEXT]` chain; media adds `(g:VideoSegment)-[:SEGMENT_OF]→(d)` and
+  `(c)-[:SEGMENT]→(g)` with timestamps; extraction adds `(e:Entity)` with
+  `(e)-[:MENTIONED_IN]→(c)` and `(a)-[:RELATED {kind}]→(b)`. All writes are MERGEs
+  on stable ids (ADR-0009).
+- Applied migrations are tracked as `(: _Migration {id})` nodes; re-running is a no-op.

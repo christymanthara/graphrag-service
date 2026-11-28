@@ -37,6 +37,8 @@ nav:
       - ADR-0005 Import contracts: adr/adr-0005-import-contracts.md
       - ADR-0006 MkDocs over Docusaurus: adr/adr-0006-mkdocs-over-docusaurus.md
       - ADR-0007 Conversation memory: adr/adr-0007-tiered-conversation-memory.md
+      - ADR-0008 Media ingestion: adr/adr-0008-media-ingestion.md
+      - ADR-0009 Pipeline & chunking: adr/adr-0009-ingestion-pipeline-chunking.md
   - API reference:
       - config: api/config.md
       - graph: api/graph.md

@@ -74,7 +74,7 @@ uv run pytest -m integration   # spins up Neo4j in Docker via testcontainers
 ## Roadmap
 
 1. ✅ Skeleton: settings, logging, tracing, driver, migrations, health, phase-1 chain
-2. Ingestion pipeline + `graphrag ingest`
+2. ✅ Ingestion pipeline (loaders incl. audio/video, chunking, extraction, writer) + `graphrag ingest` + `POST /v1/documents`
 3. Retrievers, `/v1/query` with citations, golden set + eval runner, inspector tab
 4. Redis worker, async ingest, entity resolution, communities, global search
 5. Hardening: redaction, rate limits, k8s overlays, release pipeline
