@@ -7,6 +7,22 @@ All notable changes to this project are documented in this file. The format foll
 ## [Unreleased]
 
 ### Added
+- **Phase 3 — hybrid retrieval & citations** (ADR-0010): three retrieval legs
+  (vector / keyword fulltext / entity expansion via `MENTIONED_IN`) fused with
+  reciprocal rank fusion; migration `0004_chunk_fulltext`; retrieval-augmented
+  answer chain whose responses carry a structured citation list (source, RRF
+  score, origin, video timestamps, snippet).
+- `POST /v1/search`: raw hybrid retrieval without the LLM (debugging/inspector
+  surface); `POST /v1/query` responses now include `citations`.
+- Gradio inspector tab: answer + the exact retrieved context blocks with
+  provenance, scores and time ranges.
+- `graphrag ask <question>`: retrieval-backed CLI answers with sources.
+- **Golden-set eval harness** (ADR-0011): bundled corpus + `golden.jsonl`,
+  deterministic retrieval gate + optional LLM-as-judge grounding check,
+  `graphrag eval` exits non-zero below threshold (regression gate).
+- `OPENAI_EMBEDDING_BASE_URL` override for providers serving embeddings on a
+  different endpoint than chat (e.g. Z.AI/GLM coding plan); model factories
+  always pass an explicit base URL so SDK env-sniffing can't surprise us.
 - `OPENAI_BASE_URL` support: point chat, embeddings and transcription at any
   OpenAI-compatible endpoint (OpenRouter, LiteLLM/vLLM proxies, Ollama, LM Studio…);
   empty/unset keeps the official OpenAI API. Azure-style auth remains out of scope.

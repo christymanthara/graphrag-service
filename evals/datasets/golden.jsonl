@@ -1,0 +1,6 @@
+{"question": "What is GraphRAG?", "expected_source": "graphrag-overview.md", "expected_keywords": ["knowledge graph", "retrieval"]}
+{"question": "How does GraphRAG differ from plain RAG for multi-document questions?", "expected_source": "graphrag-overview.md", "expected_keywords": ["entity", "relations"]}
+{"question": "Which migration creates the vector index and what similarity does it use?", "expected_source": "vector-search.md", "expected_keywords": ["0003", "cosine"]}
+{"question": "What happens to the vector index when the embedding model changes?", "expected_source": "vector-search.md", "expected_keywords": ["dimension", "migration"]}
+{"question": "Where are conversation messages stored?", "expected_source": "conversation-memory.md", "expected_keywords": ["Neo4j", "ChatSession"]}
+{"question": "How do I control how many previous messages enter the prompt?", "expected_source": "conversation-memory.md", "expected_keywords": ["GRAPHRAG_CHAT_HISTORY_WINDOW", "10"]}

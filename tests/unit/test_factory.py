@@ -8,9 +8,10 @@ from graphrag_service.llm.factory import get_audio_client, get_chat_model, get_e
 
 @pytest.fixture(autouse=True)
 def _credentials(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The new OpenAI client requires a key at construction time."""
+    """A key is required at client-construction time; empty base URLs = official OpenAI."""
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
-    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+    monkeypatch.setenv("OPENAI_BASE_URL", "")
+    monkeypatch.setenv("OPENAI_EMBEDDING_BASE_URL", "")
 
 
 def test_chat_model_uses_default_endpoint_without_base_url() -> None:
@@ -32,7 +33,7 @@ def test_embeddings_honor_base_url(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_embeddings_fall_back_to_base_url(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("OPENAI_BASE_URL", "https://api.example.com/v1")
-    monkeypatch.delenv("OPENAI_EMBEDDING_BASE_URL", raising=False)
+    monkeypatch.setenv("OPENAI_EMBEDDING_BASE_URL", "")
     embeddings = get_embeddings()
     assert embeddings.openai_api_base == "https://api.example.com/v1"
 

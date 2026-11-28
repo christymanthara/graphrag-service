@@ -7,7 +7,7 @@ from fastapi import FastAPI
 
 from graphrag_service import __version__
 from graphrag_service.api.middleware import RequestIdMiddleware
-from graphrag_service.api.routes import documents, health, query
+from graphrag_service.api.routes import documents, health, query, search
 from graphrag_service.config import get_settings
 from graphrag_service.graph.driver import close_async_driver, close_sync_driver, get_async_driver
 from graphrag_service.observability.logging import configure_logging, get_logger
@@ -52,6 +52,7 @@ def create_app() -> FastAPI:
     app.add_middleware(RequestIdMiddleware)
     app.include_router(health.router)
     app.include_router(query.router, prefix="/v1")
+    app.include_router(search.router, prefix="/v1")
     app.include_router(documents.router, prefix="/v1")
     _mount_gradio_ui(app)
     return app

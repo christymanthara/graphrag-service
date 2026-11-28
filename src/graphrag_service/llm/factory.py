@@ -19,6 +19,10 @@ _ROLE_TEMPERATURE: dict[str, float] = {
     "judge": 0.0,
 }
 
+# The factories always pass an explicit base_url so the OpenAI SDK's own
+# environment sniffing (OPENAI_BASE_URL) can never surprise us mid-process.
+DEFAULT_OPENAI_BASE_URL = "https://api.openai.com/v1"
+
 
 def get_chat_model(role: str = "answer") -> BaseChatModel:
     """Return the chat model for a role (answer, extraction, judge).
@@ -60,6 +64,4 @@ def get_audio_client() -> Any:
     from openai import OpenAI  # noqa: PLC0415
 
     s = get_settings().openai
-    if s.base_url:
-        return OpenAI(api_key=s.api_key or None, base_url=s.base_url)
-    return OpenAI(api_key=s.api_key or None)
+    return OpenAI(api_key=s.api_key or None, base_url=s.base_url or DEFAULT_OPENAI_BASE_URL)

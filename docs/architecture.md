@@ -55,6 +55,22 @@ flowchart LR
 Phase 3 inserts retrieval between `API` and `RAG`; phase 4 adds the worker between
 the ingest endpoint and `ingestion/`.
 
+## Retrieval flow (phase 3)
+
+```mermaid
+flowchart LR
+    Q[question] --> H[retrieval.hybrid]
+    H --> V[vector: db.index.vector.queryNodes]
+    H --> F[keyword: chunk fulltext index]
+    H --> E[entity: name fulltext → MENTIONED_IN]
+    V & F & E --> RRF[fuse: reciprocal rank fusion]
+    RRF --> CTX[build_context: numbered blocks + citations]
+    CTX --> A[answer chain → Answer answer, citations]
+```
+
+`POST /v1/search` runs the left half only (no LLM); `POST /v1/query` returns the
+full `Answer` with citations; the Gradio inspector tab shows both side by side.
+
 ## Conversation memory (ADR-0007)
 
 Threads are stored in Neo4j: `(:ChatSession {id})-[:HAS_MESSAGE]->(:ChatMessage)`.

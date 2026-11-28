@@ -39,6 +39,8 @@ nav:
       - ADR-0007 Conversation memory: adr/adr-0007-tiered-conversation-memory.md
       - ADR-0008 Media ingestion: adr/adr-0008-media-ingestion.md
       - ADR-0009 Pipeline & chunking: adr/adr-0009-ingestion-pipeline-chunking.md
+      - ADR-0010 Hybrid retrieval & citations: adr/adr-0010-hybrid-retrieval-citations.md
+      - ADR-0011 Golden-set evals: adr/adr-0011-golden-set-evals.md
   - API reference:
       - config: api/config.md
       - graph: api/graph.md

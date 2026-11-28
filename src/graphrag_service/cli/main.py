@@ -53,13 +53,38 @@ def hello(
     from graphrag_service.rag.answer import answer_question  # noqa: PLC0415
 
     q = question or "What is GraphRAG in one sentence?"
-    answer = answer_question(q)
-    typer.echo(answer)
+    result = answer_question(q, retrieve=False)
+    typer.echo(result.answer)
     if tracing_active():
         flush_observability()
         typer.echo("(trace sent to Langfuse)")
     else:
         typer.echo("(Langfuse disabled or keys missing — trace skipped)")
+
+
+@app.command()
+def ask(
+    question: Annotated[str, typer.Argument()],
+    k: Annotated[int, typer.Option(help="Context blocks to retrieve.")] = 6,
+) -> None:
+    """Ask a retrieval-augmented question and print the answer with citations."""
+    from graphrag_service.observability.tracing import flush_observability  # noqa: PLC0415
+    from graphrag_service.rag.answer import answer_question  # noqa: PLC0415
+
+    result = answer_question(question, retrieve=True, k=k)
+    typer.echo(result.answer)
+    if result.citations:
+        typer.echo("\nSources:")
+        for citation in result.citations:
+            stamp = ""
+            if citation.start_s is not None:
+                from graphrag_service.retrieval.base import format_timestamp  # noqa: PLC0415
+
+                stamp = (
+                    f" ({format_timestamp(citation.start_s)}–{format_timestamp(citation.end_s)})"
+                )
+            typer.echo(f"  [{citation.index}] {citation.source}{stamp} — {citation.snippet}")
+    flush_observability()
 
 
 @app.command()
@@ -98,6 +123,44 @@ def ingest(
         summary += f", {result.segments} transcript segments"
     typer.echo(summary)
     flush_observability()
+
+
+@app.command()
+def eval(
+    dataset: Annotated[
+        Path | None, typer.Option(help="Golden dataset (jsonl: question/expected_source).")
+    ] = None,
+    k: Annotated[int, typer.Option(help="Context blocks per case.")] = 6,
+    threshold: Annotated[float, typer.Option(help="Minimum pass rate.")] = 0.8,
+    ingest_corpus: Annotated[bool, typer.Option(help="Ingest the bundled corpus first.")] = True,
+    with_answer: Annotated[
+        bool | None, typer.Option(help="Also run answers + LLM judge (needs model credentials).")
+    ] = None,
+) -> None:
+    """Run the golden-set evals; exits 1 below threshold (regression gate)."""
+    from graphrag_service.evals.runner import (  # noqa: PLC0415
+        DEFAULT_DATASET,
+        ensure_corpus_ingested,
+        run_evals,
+    )
+
+    if ingest_corpus:
+        ensure_corpus_ingested()
+    report = run_evals(dataset or DEFAULT_DATASET, k=k, with_answer=with_answer)
+    for result in report.results:
+        mark = "✓" if result.hit else "✗"
+        typer.echo(f"{mark} {result.question}")
+        typer.echo(f"    expected {result.expected_source} — got {result.retrieved_sources[:3]}")
+        if result.answer is not None:
+            grounded = "—" if result.grounded is None else ("✓" if result.grounded else "✗")
+            typer.echo(f"    judge {grounded}: {result.judge_reason}")
+    typer.secho(f"retrieval pass rate: {report.retrieval_pass_rate:.0%}", fg=typer.colors.CYAN)
+    if report.grounding_pass_rate is not None:
+        typer.secho(f"grounding pass rate: {report.grounding_pass_rate:.0%}", fg=typer.colors.CYAN)
+    if not report.passed(threshold):
+        typer.secho(f"FAIL: below threshold {threshold:.0%}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1)
+    typer.secho("PASS", fg=typer.colors.GREEN)
 
 
 @app.command()

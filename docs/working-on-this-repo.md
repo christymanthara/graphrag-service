@@ -61,6 +61,6 @@ Tags drive the release workflow: image build/sign, deploy overlays. Until then,
 |---|---|---|
 | 1 | Skeleton: settings, logging, tracing, driver, migrations, API, UI, CLI, CI, Docker | ✅ shipped |
 | 2 | Ingestion pipeline: loaders (incl. media), chunking, extraction, writer, `graphrag ingest` | ✅ shipped |
-| 3 | Retrievers (vector/local/global/Cypher), citations, evals + inspector tab | next |
-| 4 | Redis/ARQ worker, async ingest, entity resolution, communities, global search | |
+| 3 | Retrievers (hybrid: vector/keyword/entity, RRF), citations, evals + inspector tab | ✅ shipped |
+| 4 | Redis/ARQ worker, async ingest, entity resolution, communities, global search | next |
 | 5 | Hardening: redaction, rate limits, k8s overlays, release pipeline | |

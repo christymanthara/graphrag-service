@@ -22,3 +22,5 @@ Rules of thumb:
 | [0007](adr-0007-tiered-conversation-memory.md) | Tiered conversation memory (tier 1: Neo4j-backed threads) | Accepted |
 | [0008](adr-0008-media-ingestion.md) | Media ingestion: bytes on disk, metadata + transcripts in the graph | Accepted |
 | [0009](adr-0009-ingestion-pipeline-chunking.md) | Ingestion pipeline, identity scheme, chunking & extraction strategy | Accepted |
+| [0010](adr-0010-hybrid-retrieval-citations.md) | Hybrid retrieval (vector/keyword/entity, RRF) and the citation contract | Accepted |
+| [0011](adr-0011-golden-set-evals.md) | Golden-set evals as a regression gate (retrieval gate + LLM judge) | Accepted |

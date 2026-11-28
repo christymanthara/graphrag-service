@@ -9,9 +9,11 @@ from graphrag_service.config import get_settings
 def _isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep tests hermetic: neutralize settings from env AND the local .env file.
 
-    Key-like settings are set to empty rather than deleted, because pydantic-settings
-    still reads them from the ``.env`` file when they are absent from the environment
-    (placeholder keys in .env would otherwise make tracing look configured).
+    pydantic-settings reads the ``.env`` file whenever a variable is absent from the
+    environment, so anything a test depends on must be explicitly *set* here (deleting
+    is not enough — the file's values would leak in). Values below are the documented
+    defaults; the machine's real .env (provider keys, base URLs, model names) must not
+    influence test outcomes.
     """
     for var in (
         "GRAPHRAG_ENV",
@@ -19,11 +21,20 @@ def _isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
         "NEO4J_USERNAME",
         "NEO4J_PASSWORD",
         "NEO4J_DATABASE",
-        "OPENAI_MODEL",
+        "OPENAI_TRANSCRIBE_MODEL",
     ):
         monkeypatch.delenv(var, raising=False)
-    for var in ("LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "OPENAI_API_KEY"):
-        monkeypatch.setenv(var, "")
+    for var, value in {
+        "LANGFUSE_PUBLIC_KEY": "",
+        "LANGFUSE_SECRET_KEY": "",
+        "OPENAI_API_KEY": "",
+        "OPENAI_BASE_URL": "",
+        "OPENAI_EMBEDDING_BASE_URL": "",
+        "OPENAI_MODEL": "gpt-4o-mini",
+        "OPENAI_EMBEDDING_MODEL": "text-embedding-3-small",
+        "GRAPHRAG_MEDIA_DIR": "data/media",
+    }.items():
+        monkeypatch.setenv(var, value)
     get_settings.cache_clear()
     yield  # type: ignore[misc]
     get_settings.cache_clear()
