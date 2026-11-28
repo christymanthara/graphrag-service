@@ -9,11 +9,17 @@ document ingest tab.
 from collections.abc import Iterator
 from typing import Any
 
+import gradio
+
 from graphrag_service.rag.answer import answer_question, stream_answer
 
 
-def _chat(message: str, history: list[Any], request: Any) -> Iterator[str]:
-    """Gradio chat callback: stream tokens with server-side thread memory."""
+def _chat(message: str, history: list[Any], request: gradio.Request) -> Iterator[str]:
+    """Gradio chat callback: stream tokens with server-side thread memory.
+
+    The ``gradio.Request`` annotation is required — Gradio injects the request
+    (and its session_hash) only for parameters annotated with exactly that type.
+    """
     session_hash = getattr(request, "session_hash", None)
     session_id = f"gr-{session_hash}" if session_hash else "gr-anonymous"
     yield from stream_answer(message, session_id=session_id)
