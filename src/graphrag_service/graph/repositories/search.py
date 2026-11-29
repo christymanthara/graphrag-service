@@ -17,6 +17,7 @@ _VECTOR_SEARCH = """
 CALL db.index.vector.queryNodes('chunk_embedding', $k, $embedding)
 YIELD node, score
 MATCH (d:Document {id: node.docId})
+WHERE NOT (d)-[:SUPERSEDED_BY]->()
 OPTIONAL MATCH (node)-[:SEGMENT]->(g:VideoSegment)
 RETURN node.id AS chunkId, node.text AS text, node.docId AS docId,
        d.source AS source, d.mediaPath AS mediaPath, score,
@@ -26,12 +27,14 @@ RETURN node.id AS chunkId, node.text AS text, node.docId AS docId,
 _FULLTEXT_SEARCH = """
 CALL db.index.fulltext.queryNodes('chunk_text_fulltext', $query)
 YIELD node, score
-WITH node, score LIMIT $k
+WITH node, score LIMIT $k * 2
 MATCH (d:Document {id: node.docId})
+WHERE NOT (d)-[:SUPERSEDED_BY]->()
 OPTIONAL MATCH (node)-[:SEGMENT]->(g:VideoSegment)
 RETURN node.id AS chunkId, node.text AS text, node.docId AS docId,
        d.source AS source, d.mediaPath AS mediaPath, score,
        g.startS AS startS, g.endS AS endS
+LIMIT $k
 """
 
 _ENTITY_EXPAND = """
@@ -40,6 +43,7 @@ YIELD node, score
 WITH node AS e, score LIMIT $maxEntities
 MATCH (e)-[:MENTIONED_IN]->(c:Chunk)
 MATCH (d:Document {id: c.docId})
+WHERE NOT (d)-[:SUPERSEDED_BY]->()
 OPTIONAL MATCH (c)-[:SEGMENT]->(g:VideoSegment)
 RETURN c.id AS chunkId, c.text AS text, c.docId AS docId,
        d.source AS source, d.mediaPath AS mediaPath, score,

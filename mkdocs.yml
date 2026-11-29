@@ -44,6 +44,7 @@ nav:
       - ADR-0012 Local embeddings: adr/adr-0012-local-embeddings-embeddinggemma.md
       - ADR-0013 Async ingestion (ARQ): adr/adr-0013-async-ingestion-arq.md
       - ADR-0014 Resolution, communities, global: adr/adr-0014-resolution-communities-global.md
+      - ADR-0015 Versioning & governance: adr/adr-0015-versioning-governance-conflicts.md
   - API reference:
       - config: api/config.md
       - graph: api/graph.md

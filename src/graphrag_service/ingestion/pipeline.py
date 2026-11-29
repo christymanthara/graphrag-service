@@ -43,9 +43,15 @@ def ingest_path(path: Path, config: ChunkingConfig | None = None) -> IngestResul
 def _ingest(
     doc: RawDocument, cfg: ChunkingConfig, segments: list[TranscriptSegment]
 ) -> IngestResult:
-    """Shared tail: chunk → embed → extract → write."""
+    """Shared tail: chunk → embed → extract → write (+ version handling, ADR-0015)."""
+    from graphrag_service.ingestion.versioning import (  # noqa: PLC0415
+        detect_version_conflicts,
+        link_version,
+        superseded_doc_id,
+    )
     from graphrag_service.llm.factory import chat_credentials_available  # noqa: PLC0415
 
+    supersedes = superseded_doc_id(doc)
     chunks = _chunk_video(doc, cfg, segments) if segments else chunk_document(doc, cfg)
     embeddings = embed_texts([c.text for c in chunks])
     entities: list = []
@@ -56,6 +62,11 @@ def _ingest(
     elif not chat_credentials_available():
         logger.warning("extraction_skipped_no_chat_credentials", doc_id=doc.id)
     write_ingested(doc, chunks, embeddings, entities, relations, mentions, segments=segments)
+    if supersedes:
+        link_version(supersedes, doc.id)
+        conflict_ids = detect_version_conflicts(supersedes, doc.id)
+        if conflict_ids:
+            logger.warning("version_superseded_with_conflicts", old=supersedes, new=doc.id)
     logger.info(
         "ingest_complete",
         doc_id=doc.id,
@@ -65,6 +76,7 @@ def _ingest(
         entities=len(entities),
         relations=len(relations),
         segments=len(segments),
+        supersedes=supersedes,
     )
     return IngestResult(
         doc_id=doc.id,

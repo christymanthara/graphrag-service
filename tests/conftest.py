@@ -37,7 +37,9 @@ def _isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     for var, value in {
         "LANGFUSE_PUBLIC_KEY": "",
         "LANGFUSE_SECRET_KEY": "",
-        "OPENAI_API_KEY": "",
+        # a dummy chat key: the extraction gate checks credentials, and the
+        # extraction-stubbing tests must reach their stubs
+        "OPENAI_API_KEY": "test-key",
         "OPENAI_BASE_URL": "",
         "OPENAI_EMBEDDING_BASE_URL": "",
         "OPENAI_MODEL": "gpt-4o-mini",

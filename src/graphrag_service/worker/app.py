@@ -44,14 +44,13 @@ async def ingest_document(
 
 
 async def resolve_entities(ctx: dict[str, Any], threshold: float = 0.92) -> dict[str, Any]:
-    """Merge duplicate entities across the whole graph (fuzzy name matching)."""
+    """Propose entity merges for human review (governance default, ADR-0015)."""
     import asyncio  # noqa: PLC0415
 
-    from graphrag_service.ingestion.resolution import resolve_entities as resolve  # noqa: PLC0415
+    from graphrag_service.ingestion.resolution import propose_merges  # noqa: PLC0415
 
     def run() -> dict[str, Any]:
-        report = resolve(threshold=threshold)
-        return {"merged": report.merged, "groups": report.groups}
+        return propose_merges(threshold=threshold)
 
     return await asyncio.to_thread(run)
 

@@ -7,6 +7,16 @@ All notable changes to this project are documented in this file. The format foll
 ## [Unreleased]
 
 ### Added
+- **Versioning & governance** (ADR-0015, designs borrowed from
+  [deeplethe/utopia](https://github.com/deeplethe/utopia), issue #1): re-ingesting
+  a changed document creates a supersession chain (`SUPERSEDED_BY`) and retrieval
+  excludes superseded chunks; entity merges now go through a human-review queue
+  (`graphrag resolve propose|list|approve|reject|apply-all`, `(:MergeProposal)`
+  nodes — the worker proposes, never auto-merges); entity-level differences
+  between document versions are recorded as open `(:Conflict)` items
+  (`graphrag conflicts [--resolve id]`). Migration `0006`.
+  **Breaking CLI change:** `graphrag resolve` (auto-merge) → `resolve propose` /
+  `resolve apply-all`.
 - **Phase 4 — async pipeline, entity resolution, communities, global search**
   (ADR-0013/0014): Redis/ARQ worker (`make worker`; compose `redis` + `worker`
   services) running the same pipeline functions; `POST /v1/documents` enqueues

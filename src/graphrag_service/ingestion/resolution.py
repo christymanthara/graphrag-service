@@ -9,9 +9,11 @@ duplicates removed. LLM confirmation is deliberately deferred — run
 
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
+from typing import Any
 
 from graphrag_service.config import get_settings
 from graphrag_service.graph.driver import get_sync_driver
+from graphrag_service.ingestion.models import sha16
 
 _MERGE = """
 MATCH (keep:Entity {id: $keepId})
@@ -117,3 +119,76 @@ def resolve_entities(threshold: float = 0.92) -> ResolutionReport:
         report.merged += len(dups)
         report.canonical_ids.append(keep)
     return report
+
+
+# --- governance workflow (ADR-0015): propose → human review → approve/reject ----
+
+
+def proposal_id(keep_id: str, dup_ids: list[str]) -> str:
+    """Deterministic id so repeated scans don't pile up duplicate proposals."""
+    return f"merge:{sha16(keep_id + '|' + '|'.join(sorted(dup_ids)))}"
+
+
+def propose_merges(threshold: float = 0.92) -> dict[str, int]:
+    """Scan for near-duplicates and create pending MergeProposal nodes.
+
+    Nothing is merged here — proposals wait for ``approve_proposal``.
+    """
+    from graphrag_service.graph.repositories import versioning as vrepo  # noqa: PLC0415
+
+    entities = all_entities()
+    created = existing = 0
+    groups = find_duplicate_groups(entities, threshold)
+    for _group_type, member_ids in groups:
+        degrees = entity_degrees(member_ids)
+        names = {eid: name for eid, name, _t in entities}
+        keep = sorted(
+            member_ids,
+            key=lambda eid: (-degrees.get(eid, 0), len(names.get(eid, "")), eid),
+        )[0]
+        dups = [eid for eid in member_ids if eid != keep]
+        if vrepo.create_proposal(proposal_id(keep, dups), keep, dups):
+            created += 1
+        else:
+            existing += 1
+    return {"proposals": created, "existing": existing, "groups": len(groups)}
+
+
+def approve_proposal(proposal_id_str: str) -> dict[str, int] | None:
+    """Merge the proposed group; returns counts, or None if not pending."""
+    from graphrag_service.graph.repositories import versioning as vrepo  # noqa: PLC0415
+
+    proposal = vrepo.get_proposal(proposal_id_str)
+    if proposal is None or proposal["status"] != "pending":
+        return None
+    keep_id = str(proposal["keepId"])
+    dup_ids = [str(d) for d in proposal["dupIds"]]
+    merge_entities(keep_id, dup_ids)
+    vrepo.set_proposal_status(proposal_id_str, "approved")
+    return {"merged": len(dup_ids)}
+
+
+def reject_proposal(proposal_id_str: str) -> bool:
+    from graphrag_service.graph.repositories import versioning as vrepo  # noqa: PLC0415
+
+    proposal = vrepo.get_proposal(proposal_id_str)
+    if proposal is None or proposal["status"] != "pending":
+        return False
+    return vrepo.set_proposal_status(proposal_id_str, "rejected")
+
+
+def apply_all_pending() -> int:
+    """Auto-approve every pending proposal (the no-governance path)."""
+    from graphrag_service.graph.repositories import versioning as vrepo  # noqa: PLC0415
+
+    merged = 0
+    for proposal in vrepo.list_pending_proposals():
+        if approve_proposal(str(proposal["id"])) is not None:
+            merged += 1
+    return merged
+
+
+def list_pending_proposals() -> list[dict[str, Any]]:
+    from graphrag_service.graph.repositories import versioning as vrepo  # noqa: PLC0415
+
+    return vrepo.list_pending_proposals()

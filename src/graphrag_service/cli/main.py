@@ -20,6 +20,10 @@ app = typer.Typer(
 )
 db_app = typer.Typer(help="Graph database operations.")
 app.add_typer(db_app, name="db")
+resolve_app = typer.Typer(
+    help="Entity-merge governance: propose → review → approve/reject (ADR-0015)."
+)
+app.add_typer(resolve_app, name="resolve")
 
 
 @db_app.command("migrate")
@@ -176,15 +180,91 @@ def reembed(
     flush_observability()
 
 
-@app.command()
-def resolve(
+@resolve_app.command("propose")
+def resolve_propose(
     threshold: Annotated[float, typer.Option(help="Name-similarity threshold (0-1).")] = 0.92,
 ) -> None:
-    """Merge near-duplicate entities across the whole graph (ADR-0014)."""
-    from graphrag_service.ingestion.resolution import resolve_entities  # noqa: PLC0415
+    """Scan for near-duplicate entities and create pending merge proposals."""
+    from graphrag_service.ingestion.resolution import propose_merges  # noqa: PLC0415
 
-    report = resolve_entities(threshold=threshold)
-    typer.echo(f"merged {report.merged} duplicate entities in {report.groups} groups")
+    result = propose_merges(threshold=threshold)
+    typer.echo(
+        f"{result['proposals']} new proposals ({result['existing']} already pending) "
+        f"from {result['groups']} duplicate groups"
+    )
+    typer.echo("review with: graphrag resolve list → approve/reject")
+
+
+@resolve_app.command("list")
+def resolve_list() -> None:
+    """List pending merge proposals."""
+    from graphrag_service.ingestion.resolution import list_pending_proposals  # noqa: PLC0415
+
+    proposals = list_pending_proposals()
+    if not proposals:
+        typer.echo("no pending proposals")
+        return
+    for proposal in proposals:
+        typer.echo(f"{proposal['id']}  keep={proposal['keepId']}  merge={list(proposal['dupIds'])}")
+
+
+@resolve_app.command("approve")
+def resolve_approve(
+    proposal_id: Annotated[str, typer.Argument()],
+) -> None:
+    """Merge the proposed group (human approval, ADR-0015)."""
+    from graphrag_service.ingestion.resolution import approve_proposal  # noqa: PLC0415
+
+    result = approve_proposal(proposal_id)
+    if result is None:
+        typer.secho("proposal not found or not pending", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1)
+    typer.echo(f"approved: merged {result['merged']} entities")
+
+
+@resolve_app.command("reject")
+def resolve_reject(
+    proposal_id: Annotated[str, typer.Argument()],
+) -> None:
+    """Reject a pending merge proposal."""
+    from graphrag_service.ingestion.resolution import reject_proposal  # noqa: PLC0415
+
+    if not reject_proposal(proposal_id):
+        typer.secho("proposal not found or not pending", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1)
+    typer.echo("rejected")
+
+
+@resolve_app.command("apply-all")
+def resolve_apply_all() -> None:
+    """Auto-approve every pending proposal (no human review)."""
+    from graphrag_service.ingestion.resolution import apply_all_pending  # noqa: PLC0415
+
+    typer.echo(f"approved and merged {apply_all_pending()} proposals")
+
+
+@app.command()
+def conflicts(
+    resolve_id: Annotated[
+        str | None, typer.Option("--resolve", help="Mark this conflict resolved.")
+    ] = None,
+) -> None:
+    """List open version conflicts (or resolve one with --resolve)."""
+    from graphrag_service.graph.repositories import versioning as vrepo  # noqa: PLC0415
+
+    if resolve_id:
+        if vrepo.resolve_conflict(resolve_id):
+            typer.echo(f"resolved {resolve_id}")
+        else:
+            typer.secho("conflict not found", fg=typer.colors.RED, err=True)
+            raise typer.Exit(code=1)
+        return
+    rows = vrepo.list_open_conflicts()
+    if not rows:
+        typer.echo("no open conflicts")
+        return
+    for row in rows:
+        typer.echo(f"{row['id']}  [{row['type']}]  {row['detail']}")
 
 
 @app.command()

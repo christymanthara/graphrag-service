@@ -27,3 +27,4 @@ Rules of thumb:
 | [0012](adr-0012-local-embeddings-embeddinggemma.md) | Local embeddings: google/embeddinggemma-2 (768d) via sentence-transformers | Accepted |
 | [0013](adr-0013-async-ingestion-arq.md) | Async ingestion on Redis/ARQ with a job-status API | Accepted |
 | [0014](adr-0014-resolution-communities-global.md) | Entity resolution, GDS communities and global search | Accepted |
+| [0015](adr-0015-versioning-governance-conflicts.md) | Document supersession, merge governance, conflict detection (utopia borrowings) | Accepted |

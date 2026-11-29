@@ -51,13 +51,13 @@ async def test_worker_ingest_task_runs_pipeline(monkeypatch: pytest.MonkeyPatch)
     assert result["chunks"] == 3
 
 
-async def test_worker_resolve_task(monkeypatch: pytest.MonkeyPatch) -> None:
-    from graphrag_service.ingestion.resolution import ResolutionReport
+async def test_worker_resolve_task_proposes(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The worker proposes merges for human review (governance default)."""
     from graphrag_service.worker.app import resolve_entities
 
-    def fake_resolve(threshold: float = 0.92) -> ResolutionReport:
-        return ResolutionReport(groups=1, merged=2, canonical_ids=["ent:1"])
+    def fake_propose(threshold: float = 0.92) -> dict[str, int]:
+        return {"proposals": 2, "existing": 1, "groups": 3}
 
-    monkeypatch.setattr("graphrag_service.ingestion.resolution.resolve_entities", fake_resolve)
+    monkeypatch.setattr("graphrag_service.ingestion.resolution.propose_merges", fake_propose)
     result = await resolve_entities({})
-    assert result == {"merged": 2, "groups": 1}
+    assert result == {"proposals": 2, "existing": 1, "groups": 3}
